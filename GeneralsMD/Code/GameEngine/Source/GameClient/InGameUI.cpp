@@ -49,6 +49,7 @@
 #include "Common/Recorder.h"
 #include "Common/SpecialPower.h"
 
+#include "GameClient/AIBridge.h"
 #include "GameClient/Anim2D.h"
 #include "GameClient/ControlBar.h"
 #include "GameClient/DisplayStringManager.h"
@@ -3785,6 +3786,11 @@ void InGameUI::postWindowDraw()
 	{
 		drawPlayerInfoList();
 	}
+
+	if (TheAIBridge)
+	{
+		TheAIBridge->drawPanel();
+	}
 }
 
 //-------------------------------------------------------------------------------------------------
@@ -3988,6 +3994,9 @@ void InGameUI::postDraw()
                 // draw the text
                 if ( !m_superweaponHiddenByScript && !marginExceeded )
                 {
+                  if ( TheAIBridge )
+                    TheAIBridge->onSuperweaponTimer( i, templateName, readySecs, isReady );
+
                   // Similarly, only checking timers is not truly indicative of readiness.
  								  Bool changeBolding = (readySecs != info->m_timestamp) || (isReady != info->m_ready) || info->m_forceUpdateText;
  								  if (changeBolding)

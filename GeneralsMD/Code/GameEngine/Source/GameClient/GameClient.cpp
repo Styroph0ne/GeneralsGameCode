@@ -45,6 +45,7 @@
 #include "Common/ThingFactory.h"
 #include "Common/ThingTemplate.h"
 #include "Common/Xfer.h"
+#include "GameClient/AIBridge.h"
 #include "GameClient/Anim2D.h"
 #include "GameClient/CampaignManager.h"
 #include "GameClient/ChallengeGenerals.h"
@@ -142,6 +143,10 @@ GameClient::~GameClient()
 		destroyDrawable( draw );
 	}
 	m_drawableList = nullptr;
+
+	// Should be destroyed before the Display String Manager
+	delete TheAIBridge;
+	TheAIBridge = nullptr;
 
 	// Should be destroyed before the Display String Manager
 	delete m_intro;
@@ -303,6 +308,15 @@ void GameClient::init()
 		//
 		m_translators[ m_numTranslators++ ] =	TheMessageStream->attachTranslator( MSGNEW("GameClientSubsystem") GameClientMessageDispatcher, 999999999 );
 
+		// local connection for an outside player. Does nothing until a program on this PC connects
+		if( TheGlobalData->m_headless == FALSE )
+		{
+			TheAIBridge = NEW AIBridge;
+			TheAIBridge->init();
+			m_translators[ m_numTranslators++ ] =	TheMessageStream->attachTranslator( MSGNEW("GameClientSubsystem") AIBridgeKeyTranslator, 5 );
+			m_translators[ m_numTranslators++ ] =	TheMessageStream->attachTranslator( MSGNEW("GameClientSubsystem") AIBridgeOrderFilter, 900 );
+		}
+
 	}
 
 	// create the font library
@@ -448,6 +462,9 @@ void GameClient::reset()
 	m_drawableHash.reserve(DRAWABLE_HASH_SIZE);
 #endif
 
+	if( TheAIBridge )
+		TheAIBridge->onGameReset();
+
 	// need to reset the in game UI to clear drawables before they are destroyed
 	TheInGameUI->reset();
 
@@ -583,6 +600,10 @@ void GameClient::update()
 		TheDisplay->DRAW();
 		return;
 	}
+
+	// report to the outside player and queue its orders with everything else the user did this frame
+	if( TheAIBridge )
+		TheAIBridge->update();
 
 	// update the window system itself
 	{

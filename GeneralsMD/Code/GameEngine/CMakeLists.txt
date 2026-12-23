@@ -134,6 +134,7 @@ set(GAMEENGINE_SRC
 #    Include/Common/XferDeepCRC.h
 #    Include/Common/XferLoad.h
 #    Include/Common/XferSave.h
+    Include/GameClient/AIBridge.h
 #    Include/GameClient/Anim2D.h
 #    Include/GameClient/AnimateWindowManager.h
     Include/GameClient/CampaignManager.h
@@ -678,6 +679,7 @@ set(GAMEENGINE_SRC
 #    Source/GameClient/Display.cpp
 #    Source/GameClient/DisplayString.cpp
 #    Source/GameClient/DisplayStringManager.cpp
+    Source/GameClient/AIBridge.cpp
     Source/GameClient/Drawable.cpp
 #    Source/GameClient/Drawable/Update/AnimatedParticleSysBoneClientUpdate.cpp
 #    Source/GameClient/Drawable/Update/BeaconClientUpdate.cpp

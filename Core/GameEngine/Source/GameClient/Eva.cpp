@@ -25,6 +25,9 @@
 // GameClient/Eva.cpp /////////////////////////////////////////////////////////////////////////////
 
 #include "PreRTS.h"	// This must go first in EVERY cpp file in the GameEngine
+#if RTS_ZEROHOUR
+#include "GameClient/AIBridge.h"
+#endif
 #include "GameClient/ControlBar.h"
 #include "GameClient/Eva.h"
 
@@ -517,6 +520,11 @@ void Eva::playMessage(EvaMessage messageToTest, UnsignedInt currentFrame)
 	check.m_alreadyPlayed = FALSE;
 
 	m_checks.push_back(check);
+
+#if RTS_ZEROHOUR
+	if (TheAIBridge)
+		TheAIBridge->onEvaMessage(Eva::messageToName(messageToTest).str());
+#endif
 }
 
 //-------------------------------------------------------------------------------------------------
