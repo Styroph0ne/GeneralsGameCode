@@ -45,7 +45,7 @@ public:
 	void init();																							///< start listening on this PC
 	void onGameReset();																				///< the current match is being torn down
 	void update();																						///< once per client frame, before messages are propagated
-	void drawPanel();																					///< draw the plan panel, on this PC only
+	void drawPanel( Int top );																					///< draw the plan panel below "top", on this PC only
 
 	void onEvaMessage( const char *name );										///< the announcer is about to say this to the local player
 	void onSuperweaponTimer( Int playerIndex, const AsciiString& powerName, Int secondsLeft, Bool ready );	///< this timer is on screen now

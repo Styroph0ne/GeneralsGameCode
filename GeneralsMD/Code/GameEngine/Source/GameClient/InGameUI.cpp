@@ -3789,7 +3789,23 @@ void InGameUI::postWindowDraw()
 
 	if (TheAIBridge)
 	{
-		TheAIBridge->drawPanel();
+		// below the messages that are on screen right now
+		Int messageBottom = 0;
+		if (m_messagesOn)
+		{
+			for (Int line = 0; line < MAX_UI_MESSAGES; ++line)
+			{
+				if (m_uiMessages[ line ].displayString && m_uiMessages[ line ].displayString->getFont())
+				{
+					messageBottom += m_uiMessages[ line ].displayString->getFont()->height;
+				}
+			}
+			if (messageBottom > 0)
+			{
+				messageBottom += m_messagePosition.y;
+			}
+		}
+		TheAIBridge->drawPanel(messageBottom);
 	}
 }
 

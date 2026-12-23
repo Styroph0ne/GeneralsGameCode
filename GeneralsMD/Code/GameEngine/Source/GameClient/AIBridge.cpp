@@ -420,7 +420,7 @@ struct AIBridgeData
 
 	// panel and camera
 	void updateCamera();
-	void draw();
+	void draw( Int top );
 };
 
 // ------------------------------------------------------------------------------------------------
@@ -637,16 +637,18 @@ static std::string whyCantMake( Object *producer, const ThingTemplate *type, Pla
 	if( producer->testStatus( OBJECT_STATUS_SOLD ) )
 		return "it is being sold";
 
-	AIUpdateInterface *ai = producer->getAIUpdateInterface();
-	DozerAIInterface *dozer = ai ? ai->getDozerAIInterface() : nullptr;
-	if( dozer && type->isKindOf( KINDOF_STRUCTURE ) && dozer->isTaskPending( DOZER_TASK_BUILD ) )
-		return "this builder is already building something";
-
+	// this comes before "already building", which would hide that something isn't unlocked yet
 	if( me->canBuild( type ) == FALSE )
 	{
 		const std::string missing = getMissingRequirements( type, me );
 		return missing.empty() ? std::string( "not allowed in this match" ) : "needs " + missing;
 	}
+
+	AIUpdateInterface *ai = producer->getAIUpdateInterface();
+	DozerAIInterface *dozer = ai ? ai->getDozerAIInterface() : nullptr;
+	if( dozer && type->isKindOf( KINDOF_STRUCTURE ) && dozer->isTaskPending( DOZER_TASK_BUILD ) )
+		return "this builder is already building something";
+
 	if( producer->isDisabled() )
 		return "it is disabled or has no power";
 
@@ -3015,7 +3017,7 @@ void AIBridgeData::updateCamera()
 }
 
 // ------------------------------------------------------------------------------------------------
-void AIBridgeData::draw()
+void AIBridgeData::draw( Int top )
 {
 	if( client == INVALID_SOCKET || inMatch == FALSE || matchOver || control == CONTROL_IDLE || panelHidden )
 		return;
@@ -3074,16 +3076,18 @@ void AIBridgeData::draw()
 		planChanged = FALSE;
 		planString->setWordWrap( width - 2 * margin );
 		std::string plan = planText.empty() ? std::string() : "Plan: " + planText;
-		// two short lines at most
+		// three short lines at most
 		for( ;; )
 		{
 			text.translate( AsciiString( plan.c_str() ) );
 			planString->setText( text );
 			Int planWidth, planHeight;
 			planString->getSize( &planWidth, &planHeight );
-			if( planHeight <= titleHeight * 5 / 2 || plan.size() < 24 )
+			if( planHeight <= titleHeight * 7 / 2 || plan.size() < 24 )
 				break;
-			plan.erase( plan.size() - 8 );
+			// drop the last word
+			const std::string::size_type space = plan.find_last_of( ' ', plan.size() - 5 );
+			plan.erase( space == std::string::npos || space < 12 ? plan.size() - 8 : space );
 			plan += "...";
 		}
 	}
@@ -3111,6 +3115,8 @@ void AIBridgeData::draw()
 
 	const Int x = margin;
 	Int y = titleHeight * 2;		// leaves room for the frame rate and clock text
+	if( y < top + margin / 2 )
+		y = top + margin / 2;			// and for the game's own messages
 	const Color shadow = GameMakeColor( 0, 0, 0, 255 );
 	TheDisplay->drawFillRect( x, y, panelWidth, titleHeight + planHeight + hintHeight + 2 * margin, GameMakeColor( 0, 0, 0, 130 ) );
 	y += margin;
@@ -3243,9 +3249,9 @@ void AIBridge::update()
 }
 
 // ------------------------------------------------------------------------------------------------
-void AIBridge::drawPanel()
+void AIBridge::drawPanel( Int top )
 {
-	m_data->draw();
+	m_data->draw( top );
 }
 
 // ------------------------------------------------------------------------------------------------
