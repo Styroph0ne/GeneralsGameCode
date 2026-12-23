@@ -1133,7 +1133,6 @@ static const KindName TheKindNames[] =
 	{ KINDOF_FS_BARRACKS, "barracks" },
 	{ KINDOF_FS_WARFACTORY, "war_factory" },
 	{ KINDOF_FS_AIRFIELD, "airfield" },
-	{ KINDOF_AIRFIELD, "airfield_pads" },
 	{ KINDOF_FS_SUPPLY_CENTER, "supply_center" },
 	{ KINDOF_FS_SUPPLY_DROPZONE, "supply_dropzone" },
 	{ KINDOF_FS_BLACK_MARKET, "black_market" },
