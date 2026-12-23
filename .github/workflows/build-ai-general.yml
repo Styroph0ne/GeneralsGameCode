@@ -1,0 +1,23 @@
+name: Build AI General
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ai-general]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-ai-general-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    uses: ./.github/workflows/reusable-build-toolchain.yml
+    with:
+      game: "GeneralsMD"
+      preset: "vc6"
+      tools: false
+      extras: false
+    secrets: inherit
